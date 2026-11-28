@@ -1,0 +1,6 @@
+demo/
+node_modules/
+.git/
+*.mp4
+*.webm
+*.wav

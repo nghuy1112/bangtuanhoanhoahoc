@@ -1,0 +1,17 @@
+# Dependencies & Build
+node_modules/
+dist/
+.vercel/
+
+# Large rendered demo videos (keep repo lightweight for GitHub & Vercel)
+demo/*.mp4
+demo/*.webm
+demo/*.wav
+
+# Logs & OS files
+*.log
+.DS_Store
+Thumbs.db
+.env
+.env.local
+.env.*.local

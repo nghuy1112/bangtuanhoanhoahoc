@@ -1,0 +1,153 @@
+/* ==========================================================================
+   NGUYÊN TỬ 3D — Design Tokens
+   World: Precision Laboratory Monograph & Calibrated Dark-Field Optical Chamber
+   Palette composed with WCAG AA/AAA contrast guarantees.
+   ========================================================================== */
+
+:root,
+[data-theme='lab'] {
+  color-scheme: light;
+
+  /* Surfaces */
+  --bg-canvas: #f1f2ee;
+  --bg-surface: #ffffff;
+  --bg-subtle: #e6e8e2;
+  --bg-elevated: #fafbf8;
+  --bg-hover: #f4f5f0;
+
+  /* Borders & Rules */
+  --border-hairline: #d2d6cd;
+  --border-medium: #b6bcb0;
+  --border-strong: #878f82;
+
+  /* Typography Ink */
+  --ink-primary: #12161b;
+  --ink-secondary: #3f4852;
+  --ink-muted: #59636e;
+  --ink-inverse: #f4f6f8;
+
+  /* Brand Calibration Accent (Instrument Vermilion) */
+  --accent-primary: #b83d18;
+  --accent-primary-hover: #962f10;
+  --accent-soft: #fbece7;
+  --accent-border: #e5b2a1;
+
+  /* Optical Dark-Field 3D Chamber (Always dark optical recess) */
+  --chamber-bg: #0e131a;
+  --chamber-panel: #151c26;
+  --chamber-border: #283344;
+  --chamber-ink: #eef2f7;
+  --chamber-secondary: #b7c4d4;
+  --chamber-muted: #8ea0b5;
+
+  /* Semantic States */
+  --state-solid: #334155;
+  --state-liquid: #0369a1;
+  --state-gas: #b45309;
+
+  --sol-t-bg: #e7f6ec;
+  --sol-t-ink: #14532d;
+  --sol-t-border: #b6e2c4;
+
+  --sol-i-bg: #fef5e3;
+  --sol-i-ink: #854d0e;
+  --sol-i-border: #efd39c;
+
+  --sol-k-bg: #fdecec;
+  --sol-k-ink: #991b1b;
+  --sol-k-border: #f2bcbc;
+
+  --sol-x-bg: #eceee9;
+  --sol-x-ink: #525b65;
+  --sol-x-border: #d2d6cd;
+
+  /* Shadows — deliberate offset & soft diffusion, zero neon halo */
+  --shadow-xs: 0 1px 2px rgba(18, 22, 27, 0.06);
+  --shadow-sm: 0 2px 6px rgba(18, 22, 27, 0.08), 0 1px 2px rgba(18, 22, 27, 0.05);
+  --shadow-md: 0 8px 24px rgba(18, 22, 27, 0.11), 0 2px 6px rgba(18, 22, 27, 0.06);
+  --shadow-lg: 0 18px 44px rgba(14, 19, 26, 0.22), 0 4px 12px rgba(14, 19, 26, 0.1);
+
+  /* Typography Families */
+  --font-display: 'Bricolage Grotesque', 'Be Vietnam Pro', system-ui, sans-serif;
+  --font-sans: 'Be Vietnam Pro', system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+
+  /* Spacing Scale (4px base) */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+
+  /* Radii */
+  --radius-xs: 3px;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+
+  /* Motion */
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-standard: cubic-bezier(0.25, 0.1, 0.25, 1);
+  --dur-fast: 140ms;
+  --dur-base: 240ms;
+  --dur-slow: 420ms;
+}
+
+[data-theme='observatory'] {
+  color-scheme: dark;
+
+  --bg-canvas: #10141a;
+  --bg-surface: #171d26;
+  --bg-subtle: #1e2632;
+  --bg-elevated: #1c2430;
+  --bg-hover: #232c3a;
+
+  --border-hairline: #2a3444;
+  --border-medium: #3a475c;
+  --border-strong: #53647e;
+
+  --ink-primary: #eef2f6;
+  --ink-secondary: #bcc8d6;
+  --ink-muted: #93a4b8;
+  --ink-inverse: #11151b;
+
+  --accent-primary: #e86b42;
+  --accent-primary-hover: #f2815c;
+  --accent-soft: #2e1b16;
+  --accent-border: #6f3523;
+
+  --chamber-bg: #090d12;
+  --chamber-panel: #111720;
+  --chamber-border: #253042;
+  --chamber-ink: #f1f5f9;
+  --chamber-secondary: #bcc9d8;
+  --chamber-muted: #8fa2b8;
+
+  --state-solid: #cbd5e1;
+  --state-liquid: #38bdf8;
+  --state-gas: #fbbf24;
+
+  --sol-t-bg: #12281c;
+  --sol-t-ink: #86efac;
+  --sol-t-border: #1e4d34;
+
+  --sol-i-bg: #2c2210;
+  --sol-i-ink: #fcd34d;
+  --sol-i-border: #554119;
+
+  --sol-k-bg: #2e1518;
+  --sol-k-ink: #fca5a5;
+  --sol-k-border: #5e242a;
+
+  --sol-x-bg: #1e2530;
+  --sol-x-ink: #94a3b8;
+  --sol-x-border: #2f3a4b;
+
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.35);
+  --shadow-sm: 0 3px 10px rgba(0, 0, 0, 0.42);
+  --shadow-md: 0 10px 28px rgba(0, 0, 0, 0.52);
+  --shadow-lg: 0 22px 52px rgba(0, 0, 0, 0.68);
+}

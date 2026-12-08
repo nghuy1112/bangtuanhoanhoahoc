@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import type { MoleculeModel } from '../../data/molecules';
@@ -20,6 +20,7 @@ export function MoleculeCanvas3D({
   autoRotate,
 }: MoleculeCanvas3DProps) {
   const hostRef = useRef<HTMLDivElement | null>(null);
+  const [webglUnavailable, setWebglUnavailable] = useState(false);
   const stateRef = useRef({ styleMode, explode, autoRotate });
   stateRef.current = { styleMode, explode, autoRotate };
 
@@ -36,15 +37,23 @@ export function MoleculeCanvas3D({
     const camera = new THREE.PerspectiveCamera(42, width / height, 0.1, 100);
     camera.position.set(0, 1.8, 7.2);
 
-    const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+    let renderer: THREE.WebGLRenderer;
+    try {
+      renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+      setWebglUnavailable(false);
+    } catch {
+      setWebglUnavailable(true);
+      return;
+    }
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.setSize(width, height);
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.15;
-    container.innerHTML = '';
+    renderer.domElement.setAttribute('role', 'img');
+    renderer.domElement.setAttribute('aria-label', `Mô hình 3D của ${molecule.nameVi} (${molecule.formula})`);
     container.appendChild(renderer.domElement);
 
-    const envTex = createStudioEnvironment(renderer);
+    const envTex = createStudioEnvironment(renderer, 64);
     scene.environment = envTex;
 
     const controls = new OrbitControls(camera, renderer.domElement);
@@ -118,12 +127,13 @@ export function MoleculeCanvas3D({
 
       const mat = b.type === 'ionic' ? ionicMat : covalentMat;
 
-      if (b.order === 2) {
+      if (b.order === 2 || b.order === 3) {
         const perp = new THREE.Vector3(0, 0, 1);
         if (Math.abs(dir.clone().normalize().dot(perp)) > 0.9) perp.set(0, 1, 0);
         perp.crossVectors(dir, perp).normalize().multiplyScalar(0.11);
 
-        [-1, 1].forEach((side) => {
+        const offsets = b.order === 3 ? [-1.45, 0, 1.45] : [-1, 1];
+        offsets.forEach((side) => {
           const m = new THREE.Mesh(bondCylGeo, mat);
           m.position.copy(mid).addScaledVector(perp, side);
           m.quaternion.copy(quat);
@@ -196,8 +206,14 @@ export function MoleculeCanvas3D({
       geometries.forEach((g) => g.dispose());
       materials.forEach((m) => m.dispose());
       renderer.dispose();
+      renderer.domElement.remove();
     };
   }, [molecule.id]);
 
-  return <div ref={hostRef} style={{ width: '100%', height: '100%' }} />;
+  return (
+    <>
+      <div ref={hostRef} style={{ width: '100%', height: '100%' }} />
+      {webglUnavailable && <p className="molecule-webgl-message" role="status">Trình duyệt hiện không dùng được WebGL để hiển thị mô hình 3D.</p>}
+    </>
+  );
 }

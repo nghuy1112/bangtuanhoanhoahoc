@@ -174,7 +174,7 @@ export function MoleculesView({ onOpenElement }: MoleculesViewProps) {
                       style={{ height: 32, fontSize: '0.78rem' }}
                     >
                       <Atom size={13} strokeWidth={1.8} />
-                      <span className="mono">{el.symbol}</span> · {el.nameVi} (×{count})
+                      <span className="mono">{el.symbol}</span> · <span lang="en">{el.nameEn}</span> (×{count})
                     </button>
                   ))}
                 </div>

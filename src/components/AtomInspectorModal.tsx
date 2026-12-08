@@ -11,6 +11,8 @@ import {
   RotateCcw,
   ScanSearch,
   Sparkles,
+  Volume2,
+  VolumeX,
   X,
   ZoomIn,
   ZoomOut,
@@ -22,12 +24,17 @@ import {
   kelvinToCelsius,
   type ChemicalElement,
 } from '../data/elements';
+import { getValenceOrbitalBoxes } from '../data/electronConfiguration';
 import { AtomCanvas3D, type AtomModelMode } from './three/AtomCanvas3D';
 
 interface AtomInspectorModalProps {
   element: ChemicalElement;
   onClose: () => void;
   onSelectNumber: (num: number) => void;
+  soundEnabled: boolean;
+  soundFailed: boolean;
+  soundPreparing: boolean;
+  onToggleSound: () => void;
 }
 
 /** Converts visible emission wavelength (380..750 nm) into RGB CSS color */
@@ -56,38 +63,6 @@ function wavelengthToCss(wl: number): string {
   return `rgb(${Math.round(r * 255)}, ${Math.round(g * 255)}, ${Math.round(b * 255)})`;
 }
 
-const SUPERSCRIPT_MAP: Record<string, string> = {
-  '⁰': '0', '¹': '1', '²': '2', '³': '3', '⁴': '4', '⁵': '5', '⁶': '6', '⁷': '7', '⁸': '8', '⁹': '9',
-};
-
-function parseValenceOrbitalBoxes(shortConfig: string) {
-  // Parse tokens like "3d⁶" or "4s²" from semantic short configuration
-  const parts = shortConfig.replace(/^\[[A-Za-z]+\]\s*/, '').split(/\s+/).filter(Boolean);
-  const subshellCapacity: Record<string, number> = { s: 1, p: 3, d: 5, f: 7 };
-
-  return parts.map((token) => {
-    const match = token.match(/^(\d)([spdf])([⁰¹²³⁴⁵⁶⁷⁸⁹]+)$/);
-    if (!match) return null;
-    const [, n, l, sup] = match;
-    const count = Number(
-      sup
-        .split('')
-        .map((c) => SUPERSCRIPT_MAP[c] ?? '0')
-        .join('')
-    );
-    const boxCount = subshellCapacity[l] || 1;
-    // Hund's rule: fill spin-up first across all boxes, then pair spin-down
-    const boxes: string[] = Array.from({ length: boxCount }, () => '');
-    for (let i = 0; i < Math.min(count, boxCount); i++) {
-      boxes[i] = '↑';
-    }
-    for (let i = boxCount; i < Math.min(count, boxCount * 2); i++) {
-      boxes[i - boxCount] = '↑↓';
-    }
-    return { label: `${n}${l}`, boxes };
-  }).filter((item): item is { label: string; boxes: string[] } => item !== null);
-}
-
 const PHASE_VI: Record<string, string> = {
   solid: 'Rắn',
   liquid: 'Lỏng',
@@ -98,6 +73,10 @@ export function AtomInspectorModal({
   element,
   onClose,
   onSelectNumber,
+  soundEnabled,
+  soundFailed,
+  soundPreparing,
+  onToggleSound,
 }: AtomInspectorModalProps) {
   const [modelMode, setModelMode] = useState<AtomModelMode>('bohr');
   const [explode, setExplode] = useState<number>(0);
@@ -130,7 +109,7 @@ export function AtomInspectorModal({
 
   const meta = CATEGORY_META[element.category];
   const orbitalBoxes = useMemo(
-    () => parseValenceOrbitalBoxes(element.electronConfigShort),
+    () => getValenceOrbitalBoxes(element.electronConfigShort),
     [element.electronConfigShort]
   );
 
@@ -368,10 +347,7 @@ export function AtomInspectorModal({
             <header className="dossier-header">
               <div className="dossier-title-block">
                 <h2 id="inspector-element-title">
-                  {element.number}. {element.nameVi}{' '}
-                  <span style={{ fontWeight: 500, color: 'var(--ink-muted)', fontSize: '1.05rem' }}>
-                    ({element.nameEn})
-                  </span>
+                  {element.number}. <span lang="en">{element.nameEn}</span>
                 </h2>
                 <div className="dossier-subline">
                   <span
@@ -393,7 +369,7 @@ export function AtomInspectorModal({
                   className="icon-btn"
                   disabled={!prevEl}
                   onClick={() => prevEl && onSelectNumber(prevEl.number)}
-                  title={prevEl ? `Nguyên tố trước: ${prevEl.symbol} (${prevEl.nameVi})` : 'Đầu bảng'}
+                  title={prevEl ? `Nguyên tố trước: ${prevEl.symbol} (${prevEl.nameEn})` : 'Đầu bảng'}
                   aria-label="Nguyên tố trước"
                   style={{ padding: '0 8px' }}
                 >
@@ -404,7 +380,7 @@ export function AtomInspectorModal({
                   className="icon-btn"
                   disabled={!nextEl}
                   onClick={() => nextEl && onSelectNumber(nextEl.number)}
-                  title={nextEl ? `Nguyên tố sau: ${nextEl.symbol} (${nextEl.nameVi})` : 'Cuối bảng'}
+                  title={nextEl ? `Nguyên tố sau: ${nextEl.symbol} (${nextEl.nameEn})` : 'Cuối bảng'}
                   aria-label="Nguyên tố sau"
                   style={{ padding: '0 8px' }}
                 >
@@ -423,6 +399,14 @@ export function AtomInspectorModal({
             </header>
 
             <div className="dossier-body">
+              <div className="narration-panel">
+                <button type="button" className="icon-btn" aria-label="Âm thanh" aria-pressed={soundEnabled} onClick={onToggleSound}>
+                  {soundEnabled ? <Volume2 size={16} aria-hidden="true" /> : <VolumeX size={16} aria-hidden="true" />}
+                  {soundEnabled ? 'Tắt âm thanh' : 'Bật âm thanh'}
+                </button>
+                {soundPreparing && <p role="status" className="combine-muted">Đang chuẩn bị phần đọc chi tiết…</p>}
+                {soundFailed && <p role="status" className="combine-muted">Chưa phát được phần đọc chi tiết. Bạn có thể tắt rồi bật âm thanh để thử lại.</p>}
+              </div>
               {/* 1. Fundamental Atomic Structure */}
               <div>
                 <h3 className="dossier-section-title">
@@ -521,9 +505,15 @@ export function AtomInspectorModal({
                     </span>
                   </div>
                   <div className="spec-item">
+                    <span className="spec-label">Ái lực electron</span>
+                    <span className="spec-val mono">
+                      {element.electronAffinity !== null ? `${element.electronAffinity} kJ/mol` : '—'}
+                    </span>
+                  </div>
+                  <div className="spec-item">
                     <span className="spec-label">Khối lượng riêng</span>
                     <span className="spec-val mono">
-                      {element.density !== null ? `${element.density} g/cm³` : '—'}
+                      {element.density !== null ? `${element.density} ${element.phase === 'gas' ? 'g/L' : 'g/cm³'}` : '—'}
                     </span>
                   </div>
                   <div className="spec-item">
@@ -544,7 +534,7 @@ export function AtomInspectorModal({
                   <span className="spec-label" style={{ marginBottom: 6 }}>
                     Vạch quang phổ phát xạ đặc trưng (380 – 750 nm)
                   </span>
-                  <div className="spectrum-bar" role="img" aria-label={`Quang phổ phát xạ nguyên tố ${element.nameVi}`}>
+                  <div className="spectrum-bar" role="img" aria-label={`Quang phổ phát xạ nguyên tố ${element.nameEn}`}>
                     {element.spectralLines.map((wl) => {
                       const pct = ((wl - 380) / (750 - 380)) * 100;
                       const col = wavelengthToCss(wl);
@@ -580,7 +570,7 @@ export function AtomInspectorModal({
                   <strong style={{ color: 'var(--ink-primary)' }}>Ứng dụng nổi bật:</strong> {element.applicationsVi}
                 </p>
                 <p className="prose-text" style={{ marginTop: 8, fontSize: '0.8rem', color: 'var(--ink-muted)' }}>
-                  Phát hiện bởi: {element.discoveredBy}
+                  Lịch sử phát hiện: {element.discoveredBy}
                 </p>
               </div>
             </div>

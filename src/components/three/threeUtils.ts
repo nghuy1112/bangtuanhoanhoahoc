@@ -4,9 +4,8 @@ import * as THREE from 'three';
  * Creates a procedural studio PMREM environment texture so physical metallic/ceramic
  * materials reflect crisp softboxes without loading external HDRI assets.
  */
-export function createStudioEnvironment(renderer: THREE.WebGLRenderer): THREE.Texture {
+export function createStudioEnvironment(renderer: THREE.WebGLRenderer, size = 256): THREE.Texture {
   const pmrem = new THREE.PMREMGenerator(renderer);
-  pmrem.compileEquirectangularShader();
 
   const envScene = new THREE.Scene();
   envScene.background = new THREE.Color(0x0b1018);
@@ -39,7 +38,7 @@ export function createStudioEnvironment(renderer: THREE.WebGLRenderer): THREE.Te
   // Subtle bottom bounce
   addPanel(0x334155, 0.9, 16, 16, [0, -12, 0]);
 
-  const rt = pmrem.fromScene(envScene, 0.04);
+  const rt = pmrem.fromScene(envScene, 0.04, 0.1, 100, { size });
   pmrem.dispose();
   return rt.texture;
 }

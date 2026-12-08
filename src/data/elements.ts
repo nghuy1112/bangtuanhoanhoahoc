@@ -508,7 +508,7 @@ export const ELEMENTS: ChemicalElement[] = [
     "boilK": 90.188,
     "density": 1.429,
     "oxidationStates": "-2, -1",
-    "discoveredBy": "Carl Wilhelm Scheele",
+    "discoveredBy": "Carl Wilhelm Scheele, Joseph Priestley và Antoine Lavoisier",
     "cpkHex": "#ff0d0d",
     "spectralLines": [
       437,
@@ -662,7 +662,7 @@ export const ELEMENTS: ChemicalElement[] = [
       590,
       615
     ],
-    "summaryVi": "Kim loại kiềm mềm, ánh bạc, rất hoạt động, bốc cháy khi tiếp xúc với nước tạo dung dịch kiềm NaOH và khí H₂. Phải bảo quản trong dầu hỏa.",
+    "summaryVi": "Sodium là kim loại kiềm mềm, có ánh bạc. Khi gặp nước, nó phản ứng mạnh, tạo thành sodium hydroxide và giải phóng khí Hydrogen.",
     "applicationsVi": "Muối ăn NaCl, xút ăn da NaOH trong công nghiệp hóa chất, đèn hơi natri chiếu sáng đường phố và chất tải nhiệt lò phản ứng."
   },
   {
@@ -746,7 +746,7 @@ export const ELEMENTS: ChemicalElement[] = [
     "boilK": 2743,
     "density": 2.7,
     "oxidationStates": "+3",
-    "discoveredBy": "Đã biết từ thời cổ đại",
+    "discoveredBy": "Hans Christian Ørsted",
     "cpkHex": "#bfa6a6",
     "spectralLines": [
       501,
@@ -982,7 +982,7 @@ export const ELEMENTS: ChemicalElement[] = [
     "boilK": 87.302,
     "density": 1.784,
     "oxidationStates": "0",
-    "discoveredBy": "Lord Rayleigh",
+    "discoveredBy": "Lord Rayleigh và William Ramsay",
     "cpkHex": "#80d1e3",
     "spectralLines": [
       415,
@@ -1515,7 +1515,7 @@ export const ELEMENTS: ChemicalElement[] = [
     "boilK": 2835,
     "density": 8.96,
     "oxidationStates": "+1, +2",
-    "discoveredBy": "Middle East",
+    "discoveredBy": "Đã biết từ thời cổ đại",
     "cpkHex": "#c88033",
     "spectralLines": [
       465,
@@ -2746,7 +2746,7 @@ export const ELEMENTS: ChemicalElement[] = [
   {
     "number": 55,
     "symbol": "Cs",
-    "nameEn": "Cesium",
+    "nameEn": "Caesium",
     "nameVi": "Xesi",
     "atomicMass": 132.905,
     "massNumber": 133,

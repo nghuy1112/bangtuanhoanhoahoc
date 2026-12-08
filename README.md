@@ -15,6 +15,8 @@ Website Bảng tuần hoàn hóa học tương tác đầy đủ 118 nguyên t�
   - **Hoạt ảnh Phân tách cấu trúc (Exploded View)** 0%–100%, **Lắp ráp xuất hiện**, **Phóng to hạt nhân 1 chạm** và chế độ **Soi cấu trúc Quark (u-u-d / u-d-d) & lực Gluon**.
   - Hồ sơ khoa học đầy đủ: Chu kỳ, Nhóm (1–18 và IA–VIIIA), cấu hình electron, **ô lượng tử spin theo quy tắc Hund**, **quang phổ phát xạ (380–750 nm)**, tính chất vật lý và ứng dụng tiếng Việt.
 - **Phòng thí nghiệm Phân tử & Tinh thể 3D**: H₂O, CH₄, CO₂, NH₃, H₂SO₄, C₆H₆, C₂H₅OH, mạng tinh thể NaCl và Kim cương với chế độ Bóng & Thanh, Van der Waals và Phân tách nguyên tử.
+- **Ghép nguyên tố và tra cứu theo công thức**: Chọn loại nguyên tố hoặc số nguyên tử. Chế độ theo số nguyên tử cũng nhận bội số của một phân tử hoặc đơn vị công thức. Thư viện học tập đi kèm mô hình Three.js và phương trình minh họa. Kết quả mở rộng lấy từ chỉ mục ChEBI cục bộ, với cấu dạng tính bằng OpenChemLib khi có dữ liệu cấu trúc phù hợp.
+- **Âm thanh nguyên tố**: Tệp MP3 phát khi mở hồ sơ và có công tắc bật/tắt trên thanh công cụ. Tên nguyên tố đọc tiếng Anh, phần giới thiệu đọc tiếng Việt.
 - **Bảng tính tan & Dãy hoạt động hóa học của kim loại**: Tra cứu ma trận Cation/Anion kèm màu sắc kết tủa đặc trưng và phương trình ion rút gọn.
 - **So sánh 2 nguyên tử 3D cạnh nhau**: Đối chiếu trực tiếp mô hình 3D và biểu đồ thông số hóa lý giữa hai nguyên tố bất kỳ.
 
@@ -31,3 +33,7 @@ Build bản production:
 npm run build
 npm run preview
 ```
+
+## Dữ liệu tra cứu
+
+Chỉ mục `public/chemistry/chebi-index.json.gz` dùng dữ liệu [ChEBI của EMBL-EBI](https://www.ebi.ac.uk/chebi/downloads), bản tệp tab ngày 4 tháng 12 năm 2026. Chỉ mục chọn hồ sơ ba sao, điện tích tổng bằng 0, có dữ liệu cấu trúc và công thức có thể đối chiếu với các nguyên tố trên bảng. Dữ liệu được trích xuất và sắp xếp lại theo thành phần dưới giấy phép CC BY 4.0 trong `public/chemistry/LICENSE.txt`.

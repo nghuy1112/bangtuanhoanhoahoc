@@ -58,7 +58,7 @@ function createTileTexture(el: ChemicalElement): THREE.CanvasTexture {
   // Vietnamese Name
   ctx.fillStyle = '#e2e8f0';
   ctx.font = '600 26px "Be Vietnam Pro", sans-serif';
-  ctx.fillText(el.nameVi.slice(0, 14), w / 2, 214);
+  ctx.fillText(el.nameEn, w / 2, 214, w - 24);
 
   // Atomic Mass
   ctx.fillStyle = '#94a3b8';

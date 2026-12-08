@@ -7,29 +7,39 @@ import {
   Moon,
   Shapes,
   Sun,
+  Volume2,
+  VolumeX,
 } from 'lucide-react';
 import { ELEMENTS_BY_NUMBER, type ChemicalElement } from './data/elements';
 import { AtomInspectorModal } from './components/AtomInspectorModal';
+import { CombineView } from './components/CombineView';
 import { CompareView } from './components/CompareView';
 import { MoleculesView } from './components/MoleculesView';
 import { PeriodicTableView } from './components/PeriodicTableView';
 import { SolubilityView } from './components/SolubilityView';
+import { useElementNarration } from './components/useElementNarration';
 
-type AppTab = 'table' | 'molecules' | 'solubility' | 'compare';
+type AppTab = 'table' | 'combine' | 'molecules' | 'solubility' | 'compare';
 type ThemeMode = 'lab' | 'observatory';
 
 export default function App() {
   const [activeTab, setActiveTab] = useState<AppTab>('table');
   const [theme, setTheme] = useState<ThemeMode>('lab');
   const [inspectedElement, setInspectedElement] = useState<ChemicalElement | null>(null);
+  const narration = useElementNarration();
 
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
   }, [theme]);
 
+  const openInspector = (element: ChemicalElement) => {
+    setInspectedElement(element);
+    narration.play(element);
+  };
+
   const handleSelectByNumber = (num: number) => {
     const found = ELEMENTS_BY_NUMBER[num];
-    if (found) setInspectedElement(found);
+    if (found) openInspector(found);
   };
 
   return (
@@ -62,6 +72,15 @@ export default function App() {
             </button>
             <button
               type="button"
+              className={`nav-tab ${activeTab === 'combine' ? 'active' : ''}`}
+              onClick={() => setActiveTab('combine')}
+              aria-current={activeTab === 'combine' ? 'page' : undefined}
+            >
+              <FlaskConical size={15} strokeWidth={1.7} />
+              Ghép nguyên tố
+            </button>
+            <button
+              type="button"
               className={`nav-tab ${activeTab === 'molecules' ? 'active' : ''}`}
               onClick={() => setActiveTab('molecules')}
             >
@@ -87,11 +106,16 @@ export default function App() {
           </nav>
 
           <div className="top-actions">
+            <button type="button" className="icon-btn" aria-label="Âm thanh" aria-pressed={narration.enabled}
+              title={narration.enabled ? 'Tắt âm thanh' : 'Bật âm thanh'} onClick={() => narration.toggle()}>
+              {narration.enabled ? <Volume2 size={16} /> : <VolumeX size={16} />}
+              <span className="top-sound-label">{narration.enabled ? 'Tắt âm' : 'Bật âm'}</span>
+            </button>
             <button
               type="button"
               className="icon-btn"
-              onClick={() => setInspectedElement(ELEMENTS_BY_NUMBER[79])}
-              title="Mở nhanh nguyên tử Vàng (Au-197) trong buồng 3D"
+              onClick={() => openInspector(ELEMENTS_BY_NUMBER[79])}
+              title="Mở nhanh nguyên tử Gold (Au-197) trong buồng 3D"
             >
               <Atom size={15} strokeWidth={1.75} />
               Thử Au-79 3D
@@ -123,26 +147,34 @@ export default function App() {
       <main className="main-workspace">
         {activeTab === 'table' && (
           <PeriodicTableView
-            onOpenInspector={(el) => setInspectedElement(el)}
+            onOpenInspector={openInspector}
             theme={theme}
           />
         )}
+        {activeTab === 'combine' && <CombineView onOpenElement={openInspector} />}
         {activeTab === 'molecules' && (
-          <MoleculesView onOpenElement={(el) => setInspectedElement(el)} />
+          <MoleculesView onOpenElement={openInspector} />
         )}
         {activeTab === 'solubility' && (
-          <SolubilityView onOpenElement={(el) => setInspectedElement(el)} />
+          <SolubilityView onOpenElement={openInspector} />
         )}
         {activeTab === 'compare' && (
-          <CompareView onOpenElement={(el) => setInspectedElement(el)} />
+          <CompareView onOpenElement={openInspector} />
         )}
       </main>
 
       {inspectedElement && (
         <AtomInspectorModal
           element={inspectedElement}
-          onClose={() => setInspectedElement(null)}
+          onClose={() => {
+            narration.stop();
+            setInspectedElement(null);
+          }}
           onSelectNumber={handleSelectByNumber}
+          soundEnabled={narration.enabled}
+          soundFailed={narration.failed}
+          soundPreparing={narration.preparing}
+          onToggleSound={() => narration.toggle(inspectedElement)}
         />
       )}
     </div>

@@ -1,3 +1,5 @@
+import { ELEMENTS } from './elements';
+
 export interface MoleculeAtom {
   element: string;
   atomicNumber: number;
@@ -37,15 +39,19 @@ const COLORS: Record<string, { color: string; r: number; z: number }> = {
   S:  { color: '#eab308', r: 0.62, z: 16 },
   Cl: { color: '#16a34a', r: 0.60, z: 17 },
   Na: { color: '#7c3aed', r: 0.66, z: 11 },
+  K:  { color: '#a855f7', r: 0.70, z: 19 },
+  Mg: { color: '#84cc16', r: 0.56, z: 12 },
+  Ca: { color: '#22c55e', r: 0.66, z: 20 },
 };
 
-function atom(el: keyof typeof COLORS, x: number, y: number, z: number): MoleculeAtom {
-  const c = COLORS[el];
+export function atom(el: keyof typeof COLORS, x: number, y: number, z: number): MoleculeAtom {
+  const element = ELEMENTS.find(({ symbol }) => symbol === el);
+  const c = COLORS[el] ?? { color: element?.cpkHex ?? '#94a3b8', r: 0.55, z: element?.number ?? 0 };
   return { element: el, atomicNumber: c.z, position: [x, y, z], color: c.color, radius: c.r };
 }
 
-// Build a 2x2x2 NaCl ionic crystal unit cell
-function buildNaClCrystal(): { atoms: MoleculeAtom[]; bonds: MoleculeBond[] } {
+// A small fragment of the rock-salt structure, with alternating ions.
+export function buildRockSaltCrystal(cation: string, anion: string): { atoms: MoleculeAtom[]; bonds: MoleculeBond[] } {
   const atoms: MoleculeAtom[] = [];
   const bonds: MoleculeBond[] = [];
   const step = 1.65;
@@ -53,12 +59,12 @@ function buildNaClCrystal(): { atoms: MoleculeAtom[]; bonds: MoleculeBond[] } {
   for (let ix = 0; ix < 2; ix++) {
     for (let iy = 0; iy < 2; iy++) {
       for (let iz = 0; iz < 2; iz++) {
-        const isNa = (ix + iy + iz) % 2 === 0;
+        const isCation = (ix + iy + iz) % 2 === 0;
         const idx = atoms.length;
         idxMap.set(`${ix},${iy},${iz}`, idx);
         atoms.push(
           atom(
-            isNa ? 'Na' : 'Cl',
+            isCation ? cation : anion,
             (ix - 0.5) * step,
             (iy - 0.5) * step,
             (iz - 0.5) * step
@@ -135,7 +141,7 @@ function buildDiamond(): { atoms: MoleculeAtom[]; bonds: MoleculeBond[] } {
   return { atoms, bonds };
 }
 
-const nacl = buildNaClCrystal();
+const nacl = buildRockSaltCrystal('Na', 'Cl');
 const benzene = buildBenzene();
 const diamond = buildDiamond();
 

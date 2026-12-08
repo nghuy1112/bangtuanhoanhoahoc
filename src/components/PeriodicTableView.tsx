@@ -357,7 +357,7 @@ export function PeriodicTableView({ onOpenInspector, theme }: PeriodicTableViewP
                       onOpenInspector(previewElement);
                     }
                   }}
-                  aria-label={`Mở mô hình 3D chi tiết của ${previewElement.nameVi}`}
+                  aria-label={`Mở mô hình 3D chi tiết của ${previewElement.nameEn}`}
                 >
                   <AtomCanvas3D element={previewElement} compact interactive={false} />
                   <div className="deck-stage-overlay">
@@ -384,9 +384,9 @@ export function PeriodicTableView({ onOpenInspector, theme }: PeriodicTableViewP
                         {previewElement.symbol}
                       </span>
                       <div className="deck-names">
-                        <div className="deck-name-vi">{previewElement.nameVi}</div>
+                        <div className="deck-name-vi" lang="en">{previewElement.nameEn}</div>
                         <div className="deck-name-en">
-                          {previewElement.nameEn} · Đồng vị {previewElement.symbol}-{previewElement.massNumber}
+                          Đồng vị {previewElement.symbol}-{previewElement.massNumber}
                         </div>
                       </div>
                     </div>
@@ -498,7 +498,7 @@ export function PeriodicTableView({ onOpenInspector, theme }: PeriodicTableViewP
                         setPreviewElement(el);
                         onOpenInspector(el);
                       }}
-                      aria-label={`${el.number} ${el.nameVi} (${el.symbol}), nguyên tử khối ${el.atomicMass}`}
+                      aria-label={`${el.number} ${el.nameEn} (${el.symbol}), nguyên tử khối ${el.atomicMass}`}
                     >
                       <div className="el-cell-top">
                         <span className="el-num">{el.number}</span>
@@ -508,7 +508,7 @@ export function PeriodicTableView({ onOpenInspector, theme }: PeriodicTableViewP
                         />
                       </div>
                       <span className="el-symbol">{el.symbol}</span>
-                      <span className="el-name">{el.nameVi}</span>
+                      <span className="el-name" lang="en" title={el.nameEn}>{el.nameEn}</span>
                       <span className="el-mass">
                         {heat?.valueLabel ?? el.atomicMass}
                       </span>
@@ -581,7 +581,7 @@ export function PeriodicTableView({ onOpenInspector, theme }: PeriodicTableViewP
 
             {hovered3D && (
               <div className="spatial-hint mono">
-                {hovered3D.number} · {hovered3D.symbol} — {hovered3D.nameVi} ({hovered3D.nameEn}) · A={hovered3D.atomicMass}
+                {hovered3D.number} · {hovered3D.symbol} — <span lang="en">{hovered3D.nameEn}</span> · A={hovered3D.atomicMass}
               </div>
             )}
           </div>

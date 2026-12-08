@@ -208,7 +208,7 @@ export function SolubilityView({ onOpenElement }: SolubilityViewProps) {
               onClick={() => onOpenElement(metalElement)}
             >
               <Atom size={14} strokeWidth={1.8} />
-              Xem mô hình 3D của {metalElement.nameVi} ({metalElement.symbol})
+              Xem mô hình 3D của <span lang="en">{metalElement.nameEn}</span> ({metalElement.symbol})
             </button>
           )}
         </div>

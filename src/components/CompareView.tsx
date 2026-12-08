@@ -166,7 +166,7 @@ export function CompareView({ onOpenElement }: CompareViewProps) {
               >
                 {ELEMENTS.map((item) => (
                   <option key={item.number} value={item.number}>
-                    {item.number}. {item.symbol} — {item.nameVi} ({item.nameEn})
+                    {item.number}. {item.symbol} — {item.nameEn}
                   </option>
                 ))}
               </select>
@@ -203,13 +203,13 @@ export function CompareView({ onOpenElement }: CompareViewProps) {
           style={{ fontWeight: 700, borderBottomWidth: 2, paddingTop: 2 }}
         >
           <span style={{ color: 'var(--accent-primary)' }}>
-            {elA.symbol} ({elA.nameVi})
+            {elA.symbol} ({elA.nameEn})
           </span>
           <span />
           <span style={{ textAlign: 'center', color: 'var(--ink-muted)' }}>Chỉ số đối chiếu</span>
           <span />
           <span style={{ textAlign: 'right', color: '#25548c' }}>
-            {elB.symbol} ({elB.nameVi})
+            {elB.symbol} ({elB.nameEn})
           </span>
         </div>
 

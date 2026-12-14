@@ -2,22 +2,20 @@ import { useEffect, useState } from 'react';
 import {
   Atom,
   FlaskConical,
+  FlaskRound,
   GitCompareArrows,
   Grid2x2,
   Moon,
   Shapes,
   Sun,
-  Volume2,
-  VolumeX,
 } from 'lucide-react';
 import { ELEMENTS_BY_NUMBER, type ChemicalElement } from './data/elements';
 import { AtomInspectorModal } from './components/AtomInspectorModal';
-import { CombineView } from './components/CombineView';
+import { CombineElementsView } from './components/CombineElementsView';
 import { CompareView } from './components/CompareView';
 import { MoleculesView } from './components/MoleculesView';
 import { PeriodicTableView } from './components/PeriodicTableView';
 import { SolubilityView } from './components/SolubilityView';
-import { useElementNarration } from './components/useElementNarration';
 
 type AppTab = 'table' | 'combine' | 'molecules' | 'solubility' | 'compare';
 type ThemeMode = 'lab' | 'observatory';
@@ -26,7 +24,7 @@ export default function App() {
   const [activeTab, setActiveTab] = useState<AppTab>('table');
   const [theme, setTheme] = useState<ThemeMode>('lab');
   const [inspectedElement, setInspectedElement] = useState<ChemicalElement | null>(null);
-  const narration = useElementNarration();
+  const [targetMoleculeId, setTargetMoleculeId] = useState<string | null>(null);
 
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
@@ -34,12 +32,16 @@ export default function App() {
 
   const openInspector = (element: ChemicalElement) => {
     setInspectedElement(element);
-    narration.play(element);
   };
 
   const handleSelectByNumber = (num: number) => {
     const found = ELEMENTS_BY_NUMBER[num];
     if (found) openInspector(found);
+  };
+
+  const handleOpenMolecule3D = (molId: string) => {
+    setTargetMoleculeId(molId);
+    setActiveTab('molecules');
   };
 
   return (
@@ -76,8 +78,8 @@ export default function App() {
               onClick={() => setActiveTab('combine')}
               aria-current={activeTab === 'combine' ? 'page' : undefined}
             >
-              <FlaskConical size={15} strokeWidth={1.7} />
-              Ghép nguyên tố
+              <FlaskRound size={15} strokeWidth={1.7} />
+              Kết hợp nguyên tố
             </button>
             <button
               type="button"
@@ -106,11 +108,6 @@ export default function App() {
           </nav>
 
           <div className="top-actions">
-            <button type="button" className="icon-btn" aria-label="Âm thanh" aria-pressed={narration.enabled}
-              title={narration.enabled ? 'Tắt âm thanh' : 'Bật âm thanh'} onClick={() => narration.toggle()}>
-              {narration.enabled ? <Volume2 size={16} /> : <VolumeX size={16} />}
-              <span className="top-sound-label">{narration.enabled ? 'Tắt âm' : 'Bật âm'}</span>
-            </button>
             <button
               type="button"
               className="icon-btn"
@@ -151,9 +148,17 @@ export default function App() {
             theme={theme}
           />
         )}
-        {activeTab === 'combine' && <CombineView onOpenElement={openInspector} />}
+        {activeTab === 'combine' && (
+          <CombineElementsView
+            onOpenElement={openInspector}
+            onOpenMolecule3D={handleOpenMolecule3D}
+          />
+        )}
         {activeTab === 'molecules' && (
-          <MoleculesView onOpenElement={openInspector} />
+          <MoleculesView
+            onOpenElement={openInspector}
+            initialMoleculeId={targetMoleculeId}
+          />
         )}
         {activeTab === 'solubility' && (
           <SolubilityView onOpenElement={openInspector} />
@@ -166,15 +171,8 @@ export default function App() {
       {inspectedElement && (
         <AtomInspectorModal
           element={inspectedElement}
-          onClose={() => {
-            narration.stop();
-            setInspectedElement(null);
-          }}
+          onClose={() => setInspectedElement(null)}
           onSelectNumber={handleSelectByNumber}
-          soundEnabled={narration.enabled}
-          soundFailed={narration.failed}
-          soundPreparing={narration.preparing}
-          onToggleSound={() => narration.toggle(inspectedElement)}
         />
       )}
     </div>

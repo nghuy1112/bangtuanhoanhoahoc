@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Atom,
   ChevronLeft,
@@ -31,10 +31,6 @@ interface AtomInspectorModalProps {
   element: ChemicalElement;
   onClose: () => void;
   onSelectNumber: (num: number) => void;
-  soundEnabled: boolean;
-  soundFailed: boolean;
-  soundPreparing: boolean;
-  onToggleSound: () => void;
 }
 
 /** Converts visible emission wavelength (380..750 nm) into RGB CSS color */
@@ -73,10 +69,6 @@ export function AtomInspectorModal({
   element,
   onClose,
   onSelectNumber,
-  soundEnabled,
-  soundFailed,
-  soundPreparing,
-  onToggleSound,
 }: AtomInspectorModalProps) {
   const [modelMode, setModelMode] = useState<AtomModelMode>('bohr');
   const [explode, setExplode] = useState<number>(0);
@@ -87,10 +79,114 @@ export function AtomInspectorModal({
   const [assemblyTrigger, setAssemblyTrigger] = useState<number>(0);
   const [stageExpanded, setStageExpanded] = useState<boolean>(false);
 
-  // Reset highlighted shell & quark inspection cleanly when changing element
+  // Studio Neural Vietnamese Audio Narrator state
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+  const [autoSpeak, setAutoSpeak] = useState<boolean>(() => {
+    try {
+      const saved = localStorage.getItem('nt3d-auto-speak');
+      return saved === null ? true : saved === 'true';
+    } catch {
+      return true;
+    }
+  });
+  const [isSpeaking, setIsSpeaking] = useState<boolean>(false);
+  const [audioCurrent, setAudioCurrent] = useState<number>(0);
+  const [audioDuration, setAudioDuration] = useState<number>(0);
+  const [playbackRate, setPlaybackRate] = useState<number>(1);
+  const [audioNeedsClick, setAudioNeedsClick] = useState<boolean>(false);
+
+  // Reset highlighted shell cleanly when changing element
   useEffect(() => {
     setHighlightedShell(null);
   }, [element.number]);
+
+  // Persist auto-speak preference
+  useEffect(() => {
+    try {
+      localStorage.setItem('nt3d-auto-speak', String(autoSpeak));
+    } catch {
+      // ignore storage errors
+    }
+  }, [autoSpeak]);
+
+  // Load and auto-play the Studio Neural Vietnamese MP3 for the active element
+  useEffect(() => {
+    const audio = new Audio(`/audio/elements/${element.number}.mp3`);
+    audio.preload = 'auto';
+    audio.playbackRate = playbackRate;
+    audioRef.current = audio;
+
+    setIsSpeaking(false);
+    setAudioCurrent(0);
+    setAudioDuration(0);
+    setAudioNeedsClick(false);
+
+    const onLoaded = () => setAudioDuration(audio.duration || 0);
+    const onTime = () => setAudioCurrent(audio.currentTime || 0);
+    const onPlay = () => {
+      setIsSpeaking(true);
+      setAudioNeedsClick(false);
+    };
+    const onPause = () => setIsSpeaking(false);
+    const onEnded = () => {
+      setIsSpeaking(false);
+      setAudioCurrent(0);
+    };
+
+    audio.addEventListener('loadedmetadata', onLoaded);
+    audio.addEventListener('timeupdate', onTime);
+    audio.addEventListener('play', onPlay);
+    audio.addEventListener('pause', onPause);
+    audio.addEventListener('ended', onEnded);
+
+    if (autoSpeak) {
+      audio.play().catch(() => {
+        setAudioNeedsClick(true);
+      });
+    }
+
+    return () => {
+      audio.pause();
+      audio.currentTime = 0;
+      audio.removeEventListener('loadedmetadata', onLoaded);
+      audio.removeEventListener('timeupdate', onTime);
+      audio.removeEventListener('play', onPlay);
+      audio.removeEventListener('pause', onPause);
+      audio.removeEventListener('ended', onEnded);
+      audioRef.current = null;
+    };
+  }, [element.number]);
+
+  // Sync playback rate live without restarting audio
+  useEffect(() => {
+    if (audioRef.current) {
+      audioRef.current.playbackRate = playbackRate;
+    }
+  }, [playbackRate]);
+
+  const toggleAudioPlay = () => {
+    const audio = audioRef.current;
+    if (!audio) return;
+    if (audio.paused) {
+      audio.play().catch(() => setAudioNeedsClick(true));
+    } else {
+      audio.pause();
+    }
+  };
+
+  const replayAudio = () => {
+    const audio = audioRef.current;
+    if (!audio) return;
+    audio.currentTime = 0;
+    audio.play().catch(() => setAudioNeedsClick(true));
+  };
+
+  const formatAudioTime = (sec: number) => {
+    if (!Number.isFinite(sec) || sec <= 0) return '0:00';
+    const m = Math.floor(sec / 60);
+    const s = Math.floor(sec % 60);
+    return `${m}:${String(s).padStart(2, '0')}`;
+  };
 
   // Keyboard navigation: Esc closes, Left/Right steps Z-1 / Z+1
   useEffect(() => {
@@ -399,14 +495,81 @@ export function AtomInspectorModal({
             </header>
 
             <div className="dossier-body">
-              <div className="narration-panel">
-                <button type="button" className="icon-btn" aria-label="Âm thanh" aria-pressed={soundEnabled} onClick={onToggleSound}>
-                  {soundEnabled ? <Volume2 size={16} aria-hidden="true" /> : <VolumeX size={16} aria-hidden="true" />}
-                  {soundEnabled ? 'Tắt âm thanh' : 'Bật âm thanh'}
-                </button>
-                {soundPreparing && <p role="status" className="combine-muted">Đang chuẩn bị phần đọc chi tiết…</p>}
-                {soundFailed && <p role="status" className="combine-muted">Chưa phát được phần đọc chi tiết. Bạn có thể tắt rồi bật âm thanh để thử lại.</p>}
+              {/* Studio Neural Vietnamese Voiceover Player */}
+              <div className="voice-bar" aria-label="Trình đọc thuyết minh nguyên tố bằng giọng tiếng Việt chuẩn">
+                <div className="voice-bar-top">
+                  <div className="voice-bar-controls">
+                    <button
+                      type="button"
+                      className={`icon-btn ${isSpeaking ? 'primary' : ''}`}
+                      style={{ height: 32, padding: '0 11px', fontSize: '0.78rem' }}
+                      onClick={toggleAudioPlay}
+                    >
+                      {isSpeaking ? <Pause size={14} strokeWidth={1.9} /> : <Play size={14} strokeWidth={1.9} />}
+                      {isSpeaking ? 'Tạm dừng đọc' : audioNeedsClick ? 'Nhấn để nghe đọc' : 'Nghe thuyết minh'}
+                    </button>
+                    <button
+                      type="button"
+                      className="icon-btn"
+                      style={{ height: 32, padding: '0 9px' }}
+                      onClick={replayAudio}
+                      title="Đọc lại toàn bộ từ đầu"
+                      aria-label="Đọc lại từ đầu"
+                    >
+                      <RotateCcw size={13} strokeWidth={1.8} />
+                    </button>
+                    <button
+                      type="button"
+                      className="icon-btn mono"
+                      style={{ height: 32, padding: '0 8px', fontSize: '0.74rem' }}
+                      onClick={() => setPlaybackRate((r) => (r === 1 ? 1.25 : r === 1.25 ? 1.5 : 1))}
+                      title="Đổi tốc độ đọc"
+                    >
+                      {playbackRate}×
+                    </button>
+                  </div>
+
+                  <button
+                    type="button"
+                    className={`voice-auto-btn ${autoSpeak ? 'active' : ''}`}
+                    onClick={() => {
+                      setAutoSpeak((v) => {
+                        const next = !v;
+                        if (!next && audioRef.current) audioRef.current.pause();
+                        if (next && audioRef.current && audioRef.current.paused) {
+                          audioRef.current.play().catch(() => setAudioNeedsClick(true));
+                        }
+                        return next;
+                      });
+                    }}
+                    title="Tự động đọc toàn bộ thông tin khi ấn mở nguyên tố"
+                  >
+                    {autoSpeak ? <Volume2 size={14} strokeWidth={1.8} /> : <VolumeX size={14} strokeWidth={1.8} />}
+                    Tự đọc: {autoSpeak ? 'Bật' : 'Tắt'}
+                  </button>
+                </div>
+
+                <div className="voice-progress-row">
+                  <input
+                    type="range"
+                    min={0}
+                    max={audioDuration || 100}
+                    step={0.1}
+                    value={Math.min(audioCurrent, audioDuration || 100)}
+                    onChange={(e) => {
+                      const val = Number(e.target.value);
+                      setAudioCurrent(val);
+                      if (audioRef.current) audioRef.current.currentTime = val;
+                    }}
+                    className="range-slider"
+                    aria-label="Tiến độ giọng đọc thuyết minh nguyên tố"
+                  />
+                  <span className="mono voice-time">
+                    {formatAudioTime(audioCurrent)} / {formatAudioTime(audioDuration)}
+                  </span>
+                </div>
               </div>
+
               {/* 1. Fundamental Atomic Structure */}
               <div>
                 <h3 className="dossier-section-title">

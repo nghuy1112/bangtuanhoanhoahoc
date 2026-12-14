@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Atom, CircleDot, Layers, Pause, Play, Share2 } from 'lucide-react';
 import { ELEMENTS_BY_NUMBER, type ChemicalElement } from '../data/elements';
 import { MOLECULES, type MoleculeModel } from '../data/molecules';
@@ -6,14 +6,28 @@ import { MoleculeCanvas3D, type MoleculeRenderStyle } from './three/MoleculeCanv
 
 interface MoleculesViewProps {
   onOpenElement: (el: ChemicalElement) => void;
+  initialMoleculeId?: string | null;
 }
 
-export function MoleculesView({ onOpenElement }: MoleculesViewProps) {
-  const [selected, setSelected] = useState<MoleculeModel>(MOLECULES[0]);
+export function MoleculesView({ onOpenElement, initialMoleculeId }: MoleculesViewProps) {
+  const [selected, setSelected] = useState<MoleculeModel>(
+    () => MOLECULES.find((m) => m.id === initialMoleculeId) ?? MOLECULES[0]
+  );
   const [styleMode, setStyleMode] = useState<MoleculeRenderStyle>('ball-stick');
   const [explode, setExplode] = useState<boolean>(false);
   const [autoRotate, setAutoRotate] = useState<boolean>(true);
   const [catFilter, setCatFilter] = useState<'Tất cả' | 'Vô cơ' | 'Hữu cơ' | 'Tinh thể'>('Tất cả');
+
+  useEffect(() => {
+    if (initialMoleculeId) {
+      const found = MOLECULES.find((m) => m.id === initialMoleculeId);
+      if (found) {
+        setSelected(found);
+        setCatFilter('Tất cả');
+        setExplode(false);
+      }
+    }
+  }, [initialMoleculeId]);
 
   const filtered = useMemo(
     () => (catFilter === 'Tất cả' ? MOLECULES : MOLECULES.filter((m) => m.category === catFilter)),

@@ -2015,6 +2015,404 @@ button {
 }
 
 /* ==========================================================================
+   Voiceover Narrator Bar inside Atom Dossier
+   ========================================================================== */
+.voice-bar {
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  background-color: var(--bg-canvas);
+  border: 1px solid var(--border-medium);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.voice-bar-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.voice-bar-controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.voice-auto-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 30px;
+  padding: 0 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-hairline);
+  background-color: var(--bg-surface);
+  color: var(--ink-secondary);
+  font-size: 0.74rem;
+  font-weight: 600;
+}
+
+.voice-auto-btn.active {
+  border-color: var(--accent-border);
+  background-color: var(--accent-soft);
+  color: var(--accent-primary);
+}
+
+.voice-progress-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.voice-time {
+  font-size: 0.72rem;
+  color: var(--ink-muted);
+  white-space: nowrap;
+  min-width: 74px;
+  text-align: right;
+}
+
+/* ==========================================================================
+   Combine Elements Lab (2 - n Elements Synthesizer)
+   ========================================================================== */
+.combine-layout {
+  display: grid;
+  grid-template-columns: 1.15fr 0.85fr;
+  gap: var(--space-5);
+  align-items: start;
+}
+
+.combine-picker-panel {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-md);
+  padding: var(--space-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.combine-picker-toolbar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.combine-filter-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.combine-elements-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(74px, 1fr));
+  gap: 6px;
+  max-height: 580px;
+  overflow-y: auto;
+  padding: 2px;
+}
+
+.combine-el-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 7px 8px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-hairline);
+  background-color: var(--bg-canvas);
+  text-align: left;
+  transition: border-color var(--dur-fast), background-color var(--dur-fast),
+    box-shadow var(--dur-fast);
+}
+
+.combine-el-tile:hover {
+  border-color: var(--tile-accent, var(--border-strong));
+  background-color: var(--bg-surface);
+}
+
+.combine-el-tile.is-picked {
+  border-color: var(--accent-primary);
+  background-color: var(--accent-soft);
+  box-shadow: inset 0 0 0 1px var(--accent-primary);
+}
+
+.combine-el-num {
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  color: var(--ink-muted);
+  line-height: 1;
+}
+
+.combine-el-sym {
+  font-family: var(--font-display);
+  font-size: 1.18rem;
+  font-weight: 700;
+  color: var(--tile-accent, var(--ink-primary));
+  line-height: 1.15;
+  margin-top: 2px;
+}
+
+.combine-el-name {
+  font-size: 0.64rem;
+  font-weight: 600;
+  color: var(--ink-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  width: 100%;
+}
+
+.combine-chamber-panel {
+  position: sticky;
+  top: 76px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.combine-tray-card {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-md);
+  padding: var(--space-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.combine-tray-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.combine-empty-tray {
+  padding: 16px;
+  border-radius: var(--radius-sm);
+  border: 1px dashed var(--border-medium);
+  background-color: var(--bg-canvas);
+  font-size: 0.85rem;
+  color: var(--ink-secondary);
+  text-align: center;
+}
+
+.combine-formula-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 12px;
+  border-radius: var(--radius-sm);
+  background-color: var(--bg-canvas);
+  border: 1px solid var(--border-hairline);
+}
+
+.combine-chip-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.combine-plus {
+  font-family: var(--font-mono);
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--ink-muted);
+}
+
+.combine-selected-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 8px 5px 10px;
+  border-radius: var(--radius-sm);
+  border: 1.5px solid var(--border-strong);
+  background-color: var(--bg-surface);
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--ink-primary);
+}
+
+.combine-chip-remove {
+  width: 20px;
+  height: 20px;
+  border-radius: 4px;
+  border: none;
+  background: transparent;
+  color: var(--ink-muted);
+  display: grid;
+  place-items: center;
+}
+
+.combine-chip-remove:hover {
+  background-color: var(--bg-subtle);
+  color: var(--ink-primary);
+}
+
+.combine-submit-btn {
+  width: 100%;
+  height: 44px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--accent-primary);
+  background-color: var(--accent-primary);
+  color: #ffffff;
+  font-size: 0.92rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: background-color var(--dur-fast), opacity var(--dur-fast);
+}
+
+.combine-submit-btn:hover:not(:disabled) {
+  background-color: var(--accent-primary-hover);
+}
+
+.combine-submit-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.combine-success-stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.combine-result-card {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-medium);
+  border-radius: var(--radius-md);
+  padding: var(--space-5);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  box-shadow: var(--shadow-sm);
+}
+
+.combine-result-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.combine-success-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border-radius: 4px;
+  background-color: var(--sol-t-bg);
+  color: var(--sol-t-ink);
+  border: 1px solid var(--sol-t-border);
+  font-size: 0.74rem;
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+
+.combine-product-formula {
+  font-size: 1.85rem;
+  font-weight: 700;
+  color: var(--ink-primary);
+  line-height: 1.1;
+}
+
+.combine-product-name {
+  margin-top: 3px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--ink-secondary);
+}
+
+.combine-equation-box {
+  padding: 12px 14px;
+  border-radius: var(--radius-sm);
+  background-color: var(--chamber-bg);
+  border: 1px solid var(--chamber-border);
+  color: var(--chamber-ink);
+}
+
+.combine-equation-box .spec-label {
+  color: var(--chamber-muted);
+}
+
+.combine-equation-text {
+  margin-top: 4px;
+  font-size: 1.12rem;
+  font-weight: 700;
+  color: #fbbf24;
+  letter-spacing: 0.01em;
+}
+
+.combine-constituents {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border-hairline);
+}
+
+.combine-fail-card {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--sol-k-border);
+  border-radius: var(--radius-md);
+  padding: var(--space-6) var(--space-5);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 12px;
+  box-shadow: var(--shadow-sm);
+}
+
+.combine-fail-art {
+  width: 196px;
+  height: 196px;
+  border-radius: var(--radius-md);
+  background-color: #ffffff;
+  border: 1px solid var(--border-hairline);
+  padding: 6px;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+
+.combine-fail-art img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+.combine-fail-title {
+  font-family: var(--font-display);
+  font-size: 1.32rem;
+  font-weight: 700;
+  color: var(--sol-k-ink);
+}
+
+.combine-fail-reason {
+  font-size: 0.86rem;
+  line-height: 1.58;
+  color: var(--ink-secondary);
+  max-width: 48ch;
+}
+
+.combine-fail-suggestions {
+  margin-top: 4px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border-hairline);
+  width: 100%;
+}
+
+/* ==========================================================================
    Animations & Reduced Motion Guard
    ========================================================================== */
 @keyframes fadeIn {
@@ -2078,8 +2476,12 @@ button {
     grid-template-rows: 1fr 0px;
   }
   .solubility-layout,
-  .molecules-layout {
+  .molecules-layout,
+  .combine-layout {
     grid-template-columns: 1fr;
+  }
+  .combine-chamber-panel {
+    position: static;
   }
   .molecule-info-bar {
     grid-template-columns: 1fr;
